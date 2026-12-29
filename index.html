@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Demo TKA SMP — Matematika & Bahasa Indonesia | QuincyTKA</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --card: #171c26;
+      --card-2: #12161f;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --border: #2a3344;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 20px 14px 72px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .hero, .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    .muted { color: var(--muted); font-size: 14px; margin: 0; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .menu-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .menu-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .menu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .menu-title { font-weight: 800; font-size: 16px; }
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn, .btn-ghost {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      touch-action: manipulation;
+    }
+    .btn {
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border: 1px solid var(--accent);
+    }
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .topic-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+    }
+    .q-title { font-weight: 650; margin: 0 0 12px; font-size: 15.5px; }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      cursor: pointer;
+      font-size: 14.5px;
+      line-height: 1.45;
+      touch-action: manipulation;
+    }
+    .opt:hover { border-color: var(--accent); }
+    .opt.picked-ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); color: #dcfce7; }
+    .opt.picked-bad { border-color: var(--bad); background: rgba(239, 68, 68, 0.12); color: #fee2e2; }
+    .explain {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 14px;
+      display: none;
+    }
+    .explain.show { display: block; }
+    .explain .head { margin-bottom: 8px; }
+    .explain ol { margin: 6px 0 10px; padding-left: 20px; }
+    .explain li { margin-bottom: 5px; }
+    .explain .materi-note {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.09);
+      border-left: 3px solid var(--warn);
+      color: #fde68a;
+      font-size: 13.5px;
+    }
+    .ok { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .wa-btn {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--ok);
+      color: #07130b;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">DEMO GABUNGAN • 2 MAPEL</div>
+      <h1>Demo TKA SMP — Matematika & Bahasa Indonesia</h1>
+      <p class="muted">Pilih salah satu menu di bawah untuk mencoba demo (masing-masing 7 soal + pembahasan). Link versi full & kode akses dikirim manual setelah konfirmasi WA.</p>
+
+      <div class="menu-grid">
+        <div class="menu-card active" id="cardMtk">
+          <div class="menu-top">
+            <span class="menu-title">Matematika</span>
+            <span class="topic-tag" id="badgeMtk">0/7</span>
+          </div>
+          <p class="muted">Cuplikan materi & latihan soal (versi full 30 soal via WA).</p>
+          <div class="menu-actions">
+            <button class="btn" type="button" data-mapel="mtk">Buka Demo MTK</button>
+          </div>
+        </div>
+
+        <div class="menu-card" id="cardBind">
+          <div class="menu-top">
+            <span class="menu-title">Bahasa Indonesia</span>
+            <span class="topic-tag" id="badgeBind">0/7</span>
+          </div>
+          <p class="muted">Cuplikan materi & latihan soal (versi full 30 soal via WA).</p>
+          <div class="menu-actions">
+            <button class="btn" type="button" data-mapel="bind">Buka Demo B. Indo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Mapel Aktif</div><div class="v" id="statMapel">MTK</div></div>
+        <div class="stat"><div class="k">Terjawab</div><div class="v" id="statAnswered">0 / 7</div></div>
+        <div class="stat"><div class="k">Benar</div><div class="v" id="statCorrect">0</div></div>
+        <div class="stat"><div class="k">Skor Demo</div><div class="v" id="statScore">0%</div></div>
+      </div>
+      <button class="btn-ghost" id="resetBtn" type="button">Reset Progres Mapel Aktif</button>
+    </div>
+
+    <div id="quizList"></div>
+
+    <div class="card">
+      <div class="badge" style="background: rgba(34,197,94,0.18); color:#86efac;">PAKET FULL (30 SOAL / MAPEL)</div>
+      <h2 style="margin:0 0 6px;">Mau Akses Versi Full Matematika & Bahasa Indonesia?</h2>
+      <p class="muted">Rp10.000 per mapel atau Rp20.000 bundle 2 mapel (DANA 0859-2036-2295). Link & kode akses hanya dikirim langsung lewat WA 0859-2036-2295.</p>
+      <a class="wa-btn" id="waLink" href="#" target="_blank" rel="noopener">Minta Akses via WA 0859-2036-2295</a>
+    </div>
+  </div>
+
+  <script>
+    const WA_NUMBER = "6285920362295";
+    const STORAGE_KEYS = {
+      mtk: "quincytka_demo_mtk_v1",
+      bind: "quincytka_demo_bind_v1"
+    };
+
+    const DEMO_DATA = {
+      mtk: {
+        label: "Matematika",
+        short: "MTK",
+        questions: [
+          {
+            id: 1, topic: "Bilangan",
+            q: "Hasil dari -18 + 24 : (-3) x 2 adalah...",
+            opts: ["-34", "-2", "2", "14"], ans: 0,
+            steps: [
+              "Kerjakan pembagian dan perkalian dari kiri ke kanan sebelum penjumlahan.",
+              "24 : (-3) = -8, lalu -8 x 2 = -16.",
+              "Jumlahkan: -18 + (-16) = -34."
+            ],
+            materi: "Urutan operasi wajib didahulukan; tanda minus pada pembagi ikut memengaruhi hasil."
+          },
+          {
+            id: 2, topic: "Bilangan",
+            q: "Nilai dari (3/4 + 2/5) - 1/2 adalah...",
+            opts: ["13/20", "17/20", "9/10", "3/5"], ans: 0,
+            steps: [
+              "Samakan penyebut 4, 5, dan 2 menjadi KPK = 20.",
+              "3/4 = 15/20, 2/5 = 8/20, 1/2 = 10/20.",
+              "Hitung: (15 + 8 - 10) / 20 = 13/20."
+            ],
+            materi: "Penjumlahan/pengurangan pecahan selalu menyamakan penyebut lewat KPK sebelum mengoperasikan pembilang."
+          },
+          {
+            id: 3, topic: "Bilangan",
+            q: "Skala peta 1 : 250.000. Jarak dua kota pada peta 6 cm. Jarak sebenarnya adalah...",
+            opts: ["1,5 km", "15 km", "150 km", "1.500 km"], ans: 1,
+            steps: [
+              "Jarak sebenarnya = jarak peta x penyebut skala = 6 x 250.000 = 1.500.000 cm.",
+              "Ubah cm ke km (bagi 100.000): 1.500.000 : 100.000 = 15 km."
+            ],
+            materi: "Ingat konversi satuan panjang: 1 km = 100.000 cm. Selalu cek satuan akhir sebelum memilih opsi."
+          },
+          {
+            id: 4, topic: "Bilangan",
+            q: "Harga baju Rp120.000 mendapat diskon 25%. Harga yang harus dibayar adalah...",
+            opts: ["Rp30.000", "Rp85.000", "Rp90.000", "Rp95.000"], ans: 2,
+            steps: [
+              "Potongan diskon = 25% x Rp120.000 = Rp30.000.",
+              "Harga bayar = Rp120.000 - Rp30.000 = Rp90.000."
+            ],
+            materi: "Nominal diskon bukan harga akhir; kurangkan potongan dari harga awal."
+          },
+          {
+            id: 5, topic: "Aljabar",
+            q: "Bentuk sederhana dari 3(2x - 4) - 2(x - 5) adalah...",
+            opts: ["4x - 2", "4x - 22", "8x - 2", "4x + 2"], ans: 0,
+            steps: [
+              "Uraikan kurung pertama: 3(2x - 4) = 6x - 12.",
+              "Uraikan kurung kedua dengan hati-hati: -2(x - 5) = -2x + 10.",
+              "Gabungkan suku sejenis: (6x - 2x) + (-12 + 10) = 4x - 2."
+            ],
+            materi: "Tanda minus di depan tanda kurung membalik tanda seluruh suku di dalamnya."
+          },
+          {
+            id: 6, topic: "Aljabar",
+            q: "Jika 4x - 7 = 2x + 11, maka nilai x + 5 adalah...",
+            opts: ["9", "11", "14", "16"], ans: 2,
+            steps: [
+              "Pindahkan 2x ke kiri dan -7 ke kanan: 4x - 2x = 11 + 7 → 2x = 18 → x = 9.",
+              "Hitung yang ditanya: x + 5 = 9 + 5 = 14."
+            ],
+            materi: "Jangan berhenti di nilai x; baca kalimat tanya terakhir untuk memastikan apakah perlu substitusi lanjutan."
+          },
+          {
+            id: 7, topic: "Geometri",
+            q: "Besar pelurus dari sudut 68° adalah...",
+            opts: ["22°", "112°", "122°", "292°"], ans: 1,
+            steps: [
+              "Dua sudut saling berpelurus berjumlah 180°.",
+              "Pelurusnya = 180° - 68° = 112°."
+            ],
+            materi: "Berpenyiku = 90°, sedangkan berpelurus = 180°."
+          }
+        ]
+      },
+      bind: {
+        label: "Bahasa Indonesia",
+        short: "B. INDO",
+        questions: [
+          {
+            id: 1, topic: "Teks Informasi",
+            q: "Kalimat: 'Literasi digital membantu pelajar memilah informasi valid sebelum membagikannya.' Gagasan utamanya adalah...",
+            opts: ["Manfaat literasi digital bagi pelajar", "Cara membagikan tautan", "Bahaya berita palsu", "Syarat pembuat konten"], ans: 0,
+            steps: [
+              "Subjek utama adalah 'literasi digital' pada pelajar.",
+              "Inti dampaknya adalah 'memilah informasi valid', sehingga merangkum manfaat utamanya."
+            ],
+            materi: "Gagasan utama merangkum inti kalimat tanpa menambah asumsi baru."
+          },
+          {
+            id: 2, topic: "Teks Informasi",
+            q: "Pernyataan manakah yang termasuk fakta?",
+            opts: ["Membaca buku jauh lebih seru", "Perpustakaan daerah punya koleksi cetak & digital", "Rajin membaca pasti juara kelas", "Novel fantasi paling cocok untuk SMP"], ans: 1,
+            steps: [
+              "Kata 'lebih seru', 'pasti', dan 'paling cocok' menandakan opini atau generalisasi.",
+              "Ketersediaan koleksi perpustakaan dapat diverifikasi secara objektif."
+            ],
+            materi: "Fakta dapat diuji kebenarannya; opini memuat nilai rasa atau klaim mutlak."
+          },
+          {
+            id: 3, topic: "Teks Informasi",
+            q: "Dalam paragraf induktif, letak kalimat utama berada di...",
+            opts: ["Awal paragraf", "Akhir paragraf", "Tengah paragraf", "Seluruh kalimat"], ans: 1,
+            steps: [
+              "Paragraf induktif menyajikan rincian/contoh dulu, lalu menarik simpulan di kalimat akhir."
+            ],
+            materi: "Jangan berasumsi kalimat pertama selalu ide pokok; cek alur simpulan di akhir."
+          },
+          {
+            id: 4, topic: "Teks Sastra",
+            q: "Majas pada 'Langkahnya berat menapaki tangga setelah pengumuman itu' menggambarkan...",
+            opts: ["Cedera otot kaki", "Kondisi batin kecewa/tertekan", "Tangga besi tebal", "Membawa karung berat"], ans: 1,
+            steps: [
+              "Konteks setelah pengumuman menunjukkan reaksi emosional, bukan beban fisik literal."
+            ],
+            materi: "Dalam sastra, deskripsi fisik sering memantulkan konflik batin tokoh."
+          },
+          {
+            id: 5, topic: "Teks Sastra",
+            q: "Amanat cerita sebaiknya dirumuskan dengan...",
+            opts: ["Nama tokoh & kota", "Nilai moral umum yang aplikatif", "Satu dialog terpanjang", "Akhir cerita baru"], ans: 1,
+            steps: [
+              "Pisahkan alur/identitas tokoh dari pesan moral yang bisa diterapkan pembaca."
+            ],
+            materi: "Amanat bersifat universal, bukan ringkasan plot."
+          },
+          {
+            id: 6, topic: "Kebahasaan",
+            q: "Penulisan kata baku yang tepat adalah...",
+            opts: ["Apotek", "Apotik", "Praktek", "Resiko"], ans: 0,
+            steps: [
+              "Bentuk baku KBBI/EYD: apotek, praktik, dan risiko."
+            ],
+            materi: "Kata serapan mengikuti kaidah pembakuan kamus, bukan kebiasaan ejaan lama."
+          },
+          {
+            id: 7, topic: "Kebahasaan",
+            q: "Kalimat efektif yang paling tepat adalah...",
+            opts: ["Para hadirin sekalian dimohon berdiri.", "Hadirin dimohon berdiri.", "Para tamu-tamu undangan tiba.", "Saling kunjung-mengunjungi erat."], ans: 1,
+            steps: [
+              "Hapus pleonasme/jamak ganda ('para', 'sekalian', 'tamu-tamu', 'saling kunjung-mengunjungi')."
+            ],
+            materi: "Kalimat efektif hemat kata, jelas strukturnya, dan tidak mubazir."
+          }
+        ]
+      }
+    };
+
+    let activeMapel = "mtk";
+    const states = { mtk: {}, bind: {} };
+    ["mtk", "bind"].forEach(k => {
+      try { states[k] = JSON.parse(localStorage.getItem(STORAGE_KEYS[k]) || "{}"); } catch { states[k] = {}; }
+    });
+
+    function saveMapel(k) {
+      try { localStorage.setItem(STORAGE_KEYS[k], JSON.stringify(states[k])); } catch {}
+    }
+
+    function updateBadges() {
+      ["mtk", "bind"].forEach(k => {
+        const qs = DEMO_DATA[k].questions;
+        const ans = qs.filter(q => typeof states[k][q.id] === "number").length;
+        const el = document.getElementById(k === "mtk" ? "badgeMtk" : "badgeBind");
+        el.textContent = `${ans}/${qs.length}`;
+      });
+    }
+
+    function updateStats() {
+      const cfg = DEMO_DATA[activeMapel];
+      const st = states[activeMapel];
+      const qs = cfg.questions;
+      const answered = qs.filter(q => typeof st[q.id] === "number").length;
+      const correct = qs.filter(q => st[q.id] === q.ans).length;
+      const score = Math.round((correct / qs.length) * 100);
+
+      document.getElementById("statMapel").textContent = cfg.short;
+      document.getElementById("statAnswered").textContent = `${answered} / ${qs.length}`;
+      document.getElementById("statCorrect").textContent = String(correct);
+      document.getElementById("statScore").textContent = `${score}%`;
+
+      document.getElementById("cardMtk").classList.toggle("active", activeMapel === "mtk");
+      document.getElementById("cardBind").classList.toggle("active", activeMapel === "bind");
+
+      const msg = encodeURIComponent(
+        `Halo, saya coba Demo ${cfg.label} (skor ${score}%, benar ${correct}/${qs.length}). Mau minta link full & kode aksesnya.`
+      );
+      document.getElementById("waLink").href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+      updateBadges();
+    }
+
+    function renderQuiz() {
+      const cfg = DEMO_DATA[activeMapel];
+      const st = states[activeMapel];
+      const listEl = document.getElementById("quizList");
+      listEl.innerHTML = "";
+
+      cfg.questions.forEach(item => {
+        const picked = st[item.id];
+        const hasPicked = typeof picked === "number";
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.innerHTML = `<span>Demo ${cfg.short} #${item.id}</span><span class="topic-tag">${item.topic}</span>`;
+        card.appendChild(meta);
+
+        const qEl = document.createElement("p");
+        qEl.className = "q-title";
+        qEl.textContent = item.q;
+        card.appendChild(qEl);
+
+        const optsEl = document.createElement("div");
+        optsEl.className = "opts";
+
+        item.opts.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          if (hasPicked && idx === picked) {
+            btn.classList.add(idx === item.ans ? "picked-ok" : "picked-bad");
+          }
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+          btn.addEventListener("click", () => {
+            st[item.id] = idx;
+            saveMapel(activeMapel);
+            updateStats();
+            renderQuiz();
+          });
+          optsEl.appendChild(btn);
+        });
+        card.appendChild(optsEl);
+
+        const exp = document.createElement("div");
+        exp.className = "explain" + (hasPicked ? " show" : "");
+        if (hasPicked) {
+          const ok = picked === item.ans;
+          const ansLetter = String.fromCharCode(65 + item.ans);
+          const pickedLetter = String.fromCharCode(65 + picked);
+          exp.innerHTML = `
+            <div class="head">
+              <span class="${ok ? "ok" : "bad"}">${ok ? "Benar!" : `Kurang tepat (kamu pilih ${pickedLetter}).`}</span>
+              Jawaban yang benar: <b>${ansLetter}</b>.
+            </div>
+            <ol>${item.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+            <div class="materi-note"><b>Catatan materi:</b> ${item.materi}</div>
+          `;
+        }
+        card.appendChild(exp);
+        listEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("button[data-mapel]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMapel = btn.dataset.mapel;
+        updateStats();
+        renderQuiz();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      states[activeMapel] = {};
+      saveMapel(activeMapel);
+      updateStats();
+      renderQuiz();
+    });
+
+    updateStats();
+    renderQuiz();
+  </script>
+</body>
+</html>
